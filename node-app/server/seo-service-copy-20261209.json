@@ -1,0 +1,50 @@
+{
+  "route": "/custom-software",
+  "changes": [
+    {
+      "key": "t_1b4stlv_161gk5",
+      "expected": "We map systems of record, APIs, user roles, and data flows before building. Your existing business platforms become part of a connected product experience.",
+      "value": "Custom software development starts with the process the application must support. We map systems of record, APIs, user roles and data flows, then define the application and integration scope around your existing business platforms."
+    },
+    {
+      "key": "t_c6wvce_1mg61sk",
+      "expected": "It is useful when a specific workflow, integration, or user experience cannot be supported well by existing tools. Discovery should also consider configuration or integration of a suitable existing platform.",
+      "value": "Custom software is worth considering when a business workflow, integration or user experience cannot be supported well by existing tools. Discovery should compare configuration, integration and a bespoke build. Bring the current process, users and exceptions so the first release can be assessed against a specific operational need."
+    },
+    {
+      "key": "t_t10ty9_1gjusgf",
+      "expected": "Can the system connect with Zoho or other platforms?",
+      "value": "How are integrations and data migration planned?"
+    },
+    {
+      "key": "t_12vxqcj_xtfcu3",
+      "expected": "We assess API availability, authentication, permissions, and synchronization needs. Supported integrations are documented in the agreed scope. Dedicated Zoho consultation is also available.",
+      "value": "We assess API availability, authentication, permissions, data ownership and synchronisation needs. Identify the systems and records that must connect, who can approve access, and what should happen when an external service is unavailable. Migration scope, reconciliation checks and supported integrations are documented before implementation."
+    },
+    {
+      "key": "t_32mjlr_1mbzjih",
+      "expected": "How are changes handled during development?",
+      "value": "How are project cost, timeline and changes agreed?"
+    },
+    {
+      "key": "t_1sjkf33_1q2smwn",
+      "expected": "New requirements are reviewed for impact on the release, architecture, cost, and timeline. The team agrees priorities and any scope adjustment before the change becomes part of delivery.",
+      "value": "Cost and timeline depend on the first-release features, user roles, integrations, migration and testing requirements. The project scope and responsibilities are agreed before delivery. New requirements are reviewed for their effect on architecture, cost and schedule, then prioritised and approved before becoming part of the release."
+    },
+    {
+      "key": "t_k2ewhn_hniheb",
+      "expected": "Maintenance, monitoring, updates, and support can be included through an agreed engagement. Access, ownership, handover material, and operating responsibilities are clarified before delivery.",
+      "value": "Maintenance, monitoring, updates and support can be scoped separately from the initial build. Confirm the operating responsibilities, account access, source-code and data ownership terms, deployment documentation and backup arrangements before handover. The support scope should state coverage hours, escalation and what is included."
+    }
+  ],
+  "metadata": {
+    "expected": {
+      "title": "Custom Software Development & API Integration",
+      "description": "Build custom software around your business processes. NekSoft develops operational systems, dashboards and integrations for teams in the Netherlands and India."
+    },
+    "value": {
+      "title": "Custom Software Development & API Integration",
+      "description": "Discuss custom software development consulting, business applications and API integration with NekSoft. Scope workflows, migration, delivery and support for your team."
+    }
+  }
+}
