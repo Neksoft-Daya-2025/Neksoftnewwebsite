@@ -8,12 +8,13 @@ import {createBlogService} from '../blog-service.mjs';
 import {renderEditorial} from '../editorial.mjs';
 import {readFile} from 'node:fs/promises';
 
-test('new buyer guides link to their service and authoritative further reading',async()=>{
+test('buyer guides retain service links without removed external references',async()=>{
  const articles=JSON.parse(await readFile(new URL('../seo-blogs-20261209.json',import.meta.url),'utf8'));
  for(const article of articles){
   const html=renderEditorial(article.path,'https://www.neksoftconsultancy.com',{articles});
   assert.ok(html.includes(`class="service-link" href="${article.servicePath}"`));
-  assert.ok(html.includes(`href="${article.sources[0]}"`));
+  assert.ok(!html.includes(`href="${article.sources[0]}"`));
+  assert.ok(!html.includes('Further reading'));
   assert.ok(!html.includes('undefined'));
   assert.equal((html.match(/<h1>/g)||[]).length,1);
  }
