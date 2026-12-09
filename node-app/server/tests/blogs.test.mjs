@@ -5,6 +5,19 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createBackend} from '../app.mjs';
 import {createBlogService} from '../blog-service.mjs';
+import {renderEditorial} from '../editorial.mjs';
+import {readFile} from 'node:fs/promises';
+
+test('new buyer guides link to their service and authoritative further reading',async()=>{
+ const articles=JSON.parse(await readFile(new URL('../seo-blogs-20261209.json',import.meta.url),'utf8'));
+ for(const article of articles){
+  const html=renderEditorial(article.path,'https://www.neksoftconsultancy.com',{articles});
+  assert.ok(html.includes(`class="service-link" href="${article.servicePath}"`));
+  assert.ok(html.includes(`href="${article.sources[0]}"`));
+  assert.ok(!html.includes('undefined'));
+  assert.equal((html.match(/<h1>/g)||[]).length,1);
+ }
+});
 
 test('blog lifecycle: permissions, private drafts, preview, publish isolation, sitemap, collisions and unpublish',async()=>{
  const directory=await mkdtemp(path.join(tmpdir(),'neksoft-blogs-'));
@@ -25,7 +38,12 @@ test('blog lifecycle: permissions, private drafts, preview, publish isolation, s
   assert.equal((await call('/items/not-a-retired-listing')).status,404);
   const contentRow=backend.db.prepare('SELECT * FROM site_content WHERE id=1').get();
   const hiddenHero=JSON.parse(contentRow.published);hiddenHero.homeLayout=[{id:'hero',visible:false}];
-  assert.ok((await call('/')).data.includes('consulting-hero-background'));
+  const homepage=(await call('/')).data;
+  assert.ok(homepage.includes('consulting-hero-background'));
+  const highImagePreload=homepage.match(/<link\b(?=[^>]*\bas="image")(?=[^>]*\bfetch[Pp]riority="high")[^>]*\/>/g)||[];
+  assert.equal(highImagePreload.length,1);
+  assert.ok(homepage.indexOf(highImagePreload[0])<homepage.indexOf('</head>'));
+  assert.ok((await call('/')).data.includes(highImagePreload[0]));
   backend.db.prepare('UPDATE site_content SET draft=? WHERE id=1').run(JSON.stringify(hiddenHero));
   assert.ok(!(await call('/?cms-preview=1')).data.includes('consulting-hero-background'));
   assert.ok((await call('/')).data.includes('consulting-hero-background')); // A private preview must not poison public SSR cache.

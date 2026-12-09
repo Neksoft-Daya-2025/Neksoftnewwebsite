@@ -279,6 +279,12 @@ export async function createBackend(options = {}) {
         if (!page) res.statusCode = 404;
         let markup=!preview&&page?publishedRenderCache.pages.get(route):null;
         if(!markup){markup=renderer.render(route,content);if(!preview&&page)publishedRenderCache.pages.set(route,markup);}
+        // Discover the current CMS hero before blocking CSS and module requests.
+        // Reuse React's exact preload so edits and authenticated previews stay in sync.
+        if(route==='/'){
+          const heroPreload=markup.match(/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bas="image")(?=[^>]*\bfetch[Pp]riority="high")[^>]*\/>/)?.[0];
+          if(heroPreload){markup=markup.replace(heroPreload,'');html=html.replace('</title>','</title>'+heroPreload);}
+        }
         html = html.replace('<div id="root"></div>', `<div id="root">${markup}</div><script type="application/json" id="neksoft-content">${scriptJson(content)}</script>`);
         if (page) html = html.replace(/<title>.*?<\/title>/, `<title>${escape(page.title)} | NEKSOFT</title>`).replace(/<meta name="description"[^>]*\/>/, `<meta name="description" content="${escape(page.description)}"/>`).replace('</head>', `<link rel="canonical" href="${escape(origin + route)}"/><meta property="og:type" content="website"/><meta property="og:title" content="${escape(page.title)} | NEKSOFT"/><meta property="og:description" content="${escape(page.description)}"/><meta property="og:url" content="${escape(origin + route)}"/><meta property="og:image" content="${escape(origin+'/social.png')}"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">${scriptJson(pageStructuredData(route,page,content,origin))}</script>${preview ? '<meta name="robots" content="noindex,nofollow"/>' : ''}</head>`);
       }
