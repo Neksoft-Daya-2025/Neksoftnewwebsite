@@ -27,7 +27,7 @@ test('product overviews retain factual limitations and route enquiries to the na
   const product=article.slug.startsWith('classmentor')?'ClassMentor360':'Fisheries360';
   const website=product==='ClassMentor360'?'https://classmentor360.com/':'https://www.fisheries360.com/';
   assert.ok(html.includes(`href="/contact?service=${product}"`));
-  assert.ok(html.includes(`class="service-link" href="${website}"`));
+  assert.ok(html.includes(`class="service-link" href="/products/${product.toLowerCase()}"`));
   assert.ok(html.includes(`href="${website}">`));
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(schema['@type'],'BlogPosting');assert.ok(!schema.aggregateRating&&!schema.offers);

@@ -1,0 +1,53 @@
+# NekSoft backend recovery
+
+Production paths are fixed to the existing hosting account. Secrets remain in the
+existing private `current/.env`; this directory contains no credentials.
+
+`ensure-running.sh` loads that environment and detaches `backend-supervisor.py`.
+The supervisor uses a non-inherited advisory lock, probes the existing Unix
+socket, starts the Node worker if absent, and restarts its own worker after exit
+or repeated health failures. Startup failures back off to 30 seconds. A healthy
+existing worker is observed rather than duplicated. Supervisor logs rotate at
+1 MiB with two backups; application output keeps the existing service.log.
+
+Deployed 11 December 2026:
+
+- `/home/u968429559/neksoft-node/backend-supervisor.py`
+- `/home/u968429559/neksoft-node/ensure-running.sh`
+
+Verification: stopped the existing Node worker, observed a different PID and
+healthy public responses after approximately 4 seconds. Concurrent start calls
+left one supervisor and one worker. A subsequent release reload also recovered.
+
+Scope: application exit and health recovery while the supervisor is running.
+This does not establish restart after hosting-account suspension, killing the
+supervisor itself, or a host reboot. The SSH environment has no crontab binary.
+If a hosting-panel boot/scheduled trigger is later available, invoke the same
+idempotent ensure-running.sh; do not create a competing Node start command.
+
+To stop intentionally, stop the supervisor first (SIGTERM), then any externally
+started worker. It gracefully terminates a worker it started. Backups from this
+release are outside public_html under `backups/seo-20261211`.
+
+The PHP proxy retains Retry-After on503. A request-driven shell launch was tested
+unsuccessfully and removed; requests are not replayed after a failure. Website
+SMTP stays disabled.
+
+# Product pages and release assets
+
+`server/products.mjs` renders `/products`, `/products/classmentor360` and
+`/products/fisheries360` with the shared header/document shell, unique metadata,
+canonical links, breadcrumbs and factual software entity markup. No prices,
+ratings, customer results or live hardware deployments are invented.
+
+The available checkout contains only partial frontend source. Following the
+existing release layout, the versioned11December entry/App/Admin bundles are
+copies of the27November release with import references updated; the entry also
+supports header-only product hydration and full navigation into product URLs.
+Existing bundles are retained for rollback. No complete Vite rebuild is claimed.
+The visible CMS menu's Our Products destination is `/products`; CMS image mapping
+uses the same-composition23,139-byte AVIF hero. Previous42,630-byte WebP remains.
+
+Release verification covers backend/blog lifecycle, product routes, metadata,
+sitemap uniqueness, private previews, desktop/mobile header navigation, native
+FAQ interaction and product-labelled contact destination. SMTP is not exercised.
