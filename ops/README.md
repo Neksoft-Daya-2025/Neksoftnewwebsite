@@ -35,6 +35,13 @@ SMTP stays disabled.
 
 # Product pages and release assets
 
+Update14December2026: user requested removal of the added product pages.
+The product template/CSS were removed; `/products` redirects to `/#products`,
+and each former product URL redirects301 to its official product website.
+Our Products menu restored to `/#products`; guide service links use the official
+product domains again. Sitemap restored to27 URLs. Recovery and speed changes
+are retained. The following describes the superseded11December release.
+
 `server/products.mjs` renders `/products`, `/products/classmentor360` and
 `/products/fisheries360` with the shared header/document shell, unique metadata,
 canonical links, breadcrumbs and factual software entity markup. No prices,

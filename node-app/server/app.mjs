@@ -1,7 +1,6 @@
 import {pageStructuredData} from './seo.mjs';
 import {createBlogService} from './blog-service.mjs';
 import {editorialRoutes,renderEditorial} from './editorial.mjs';
-import {productRoutes,renderProducts} from './products.mjs';
 import {lighthouseService} from './lighthouse-service.mjs';
 import {emailService,notifyEnquiry} from './email-service.mjs';
 import {healthService} from './website-health.mjs';
@@ -216,7 +215,7 @@ export async function createBackend(options = {}) {
         }
       }
       if (!options.serveFrontend) throw new HttpError(404, 'Not found.');
-      if(pathname==='/sitemap.xml'){const pages=JSON.parse(getContent().published).pages;res.setHeader('Content-Type','application/xml; charset=utf-8');res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set([...Object.keys(pages),...productRoutes,'/blogs',...blogs.published().map(a=>a.path)])].map(route=>`<url><loc>${escape(origin+route)}</loc></url>`).join('')}</urlset>`);return;}
+      if(pathname==='/sitemap.xml'){const pages=JSON.parse(getContent().published).pages;res.setHeader('Content-Type','application/xml; charset=utf-8');res.end(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set([...Object.keys(pages),'/blogs',...blogs.published().map(a=>a.path)])].map(route=>`<url><loc>${escape(origin+route)}</loc></url>`).join('')}</urlset>`);return;}
       if(pathname==='/robots.txt'){res.setHeader('Content-Type','text/plain; charset=utf-8');res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nAllow: /api/public/site$\nSitemap: ${origin}/sitemap.xml\n`);return;}
       if (pathname === '/services/mobile' || pathname === '/services/mobile/') {
         res.writeHead(301, { Location: '/mobile-development' });
@@ -257,13 +256,9 @@ export async function createBackend(options = {}) {
         res.end(method==='HEAD'?undefined:renderEditorial(article.path,origin,{header:renderer.renderHeader(article.path,content),content,articles:[article],preview:true}));return;
       }
       if(blogs.isDeletedPath(pathname)){res.setHeader('X-Robots-Tag','noindex');return json(res,410,{error:'This blog has been removed.'});}
-      if(pathname.startsWith('/products/')&&pathname.endsWith('/')){res.writeHead(301,{Location:pathname.replace(/\/+$/,'')+new URL(req.url,origin).search});res.end();return;}
-      if(productRoutes.includes(pathname)){
-        renderer ||= await import('../server-dist/entry-server.js');
-        const content=JSON.parse(getContent().published);
-        res.setHeader('Content-Type','text/html; charset=utf-8');
-        res.end(method==='HEAD'?undefined:renderProducts(pathname,origin,{header:renderer.renderHeader(pathname,content),content}));return;
-      }
+      const retiredProductPaths={'/products':'/#products','/products/classmentor360':'https://classmentor360.com/','/products/fisheries360':'https://www.fisheries360.com/'};
+      const retiredProduct=retiredProductPaths[pathname.replace(/\/+$/,'')];
+      if(retiredProduct){res.writeHead(301,{Location:retiredProduct});res.end();return;}
       let editorial = null;
       if (pathname==='/blogs'||blogs.published().some(a=>a.path===pathname)) {
         renderer ||= await import('../server-dist/entry-server.js');

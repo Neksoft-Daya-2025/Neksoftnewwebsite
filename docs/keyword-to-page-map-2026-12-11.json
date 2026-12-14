@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "method": "Intent mapping with live sitemap, supplied company/product facts, limited search-result review and dated GSC evidence. No volume/KD/local-rank estimates.",
+  "method": "Intent mapping with live sitemap, supplied company/product facts, limited search-result review and dated GSC evidence. No volume/KD/local-rank estimates. Product landing pages retired by user14Dec; product queries refer to official websites, not new NekSoft sales pages.",
   "pages": [
     {
       "path": "/",
@@ -10,7 +10,7 @@
       "intent": "Brand / navigation",
       "market": "Netherlands + India, English",
       "ownership_gap": "Company overview; hand off commercial searches to specific solution pages.",
-      "internal_links": "/custom-software, /iot-solutions, /website-solutions, /products",
+      "internal_links": "/custom-software, /iot-solutions, /website-solutions, /#products",
       "evidence": "Brand query:15 clicks/25 impressions/average1.2, GSC9Nov–6Dec snapshot read9Dec."
     },
     {
@@ -32,7 +32,7 @@
       "intent": "Commercial / pilot enquiry",
       "market": "Netherlands + India, English",
       "ownership_gap": "Own general IoT engineering; Fisheries product page owns aquaculture product evaluation. Add supportable pilot scope and acceptance examples as evidence develops.",
-      "internal_links": "/blogs/iot-remote-monitoring-pilot-checklist, /products/fisheries360, /contact",
+      "internal_links": "/blogs/iot-remote-monitoring-pilot-checklist, https://www.fisheries360.com/, /contact",
       "evidence": "Proposed cluster; no volume or current rank verified."
     },
     {
@@ -45,39 +45,6 @@
       "ownership_gap": "Own business marketing websites and redesign; design page owns UX/prototype-only work. Retain specific scope and existing portfolio evidence.",
       "internal_links": "/blogs/business-website-project-brief-checklist, /blogs/website-redesign-seo-migration-checklist, /projects, /contact",
       "evidence": "Proposed cluster; no volume or current rank verified."
-    },
-    {
-      "path": "/products",
-      "priority": "P1",
-      "primary": "NekSoft software products",
-      "secondary": "NekSoft ClassMentor360; NekSoft Fisheries360",
-      "intent": "Product navigation",
-      "market": "India + Netherlands, English",
-      "ownership_gap": "Hub for the two product landing pages; does not compete with each product feature page.",
-      "internal_links": "/products/classmentor360, /products/fisheries360",
-      "evidence": "Published11Dec; indexing not yet claimed."
-    },
-    {
-      "path": "/products/classmentor360",
-      "priority": "P1",
-      "primary": "ClassMentor360 school ERP",
-      "secondary": "ClassMentor360 demo; school management software modules; school ERP admissions fees attendance",
-      "intent": "Commercial / product demo",
-      "market": "India, English",
-      "ownership_gap": "NekSoft product and demo overview; official product domain owns deeper app/module pages. Unique company-context copy, no cross-domain duplicate text or invented adoption claims.",
-      "internal_links": "/blogs/classmentor360-school-erp-planning, /contact?service=ClassMentor360",
-      "evidence": "Official ClassMentor360 site reviewed11Dec; product landing page published11Dec."
-    },
-    {
-      "path": "/products/fisheries360",
-      "priority": "P1",
-      "primary": "Fisheries360 fish farm management software",
-      "secondary": "aquaculture management software; pond feed harvest records; fish farm sales payments software",
-      "intent": "Commercial / product demo",
-      "market": "India first; aquaculture operations internationally, English",
-      "ownership_gap": "Farm business workflow focus. General IoT services separate. Proposed hardware and illustrative demo limits explicit. Official product domain retains detailed product experience.",
-      "internal_links": "/blogs/fisheries360-aquaculture-workflow-planning, /contact?service=Fisheries360",
-      "evidence": "Official Fisheries360 site reviewed11Dec; product landing page published11Dec."
     },
     {
       "path": "/ai-automation",
@@ -109,7 +76,7 @@
       "intent": "Commercial / MVP scope",
       "market": "Netherlands + India, English",
       "ownership_gap": "Own product/MVP build decisions; product hub owns existing NekSoft products. Add evidence-supported discovery and release deliverables.",
-      "internal_links": "/custom-software, /design-solutions, /products, /contact",
+      "internal_links": "/custom-software, /design-solutions, /#products, /contact",
       "evidence": "Proposed cluster; no volume or current rank verified."
     },
     {
@@ -230,7 +197,7 @@
       "intent": "Conversion / navigation",
       "market": "All served markets, English",
       "ownership_gap": "Final enquiry destination, not a separate keyword landing page per query string. Save inquiries in CRM; SMTP stays on hold.",
-      "internal_links": "/products, /solutions",
+      "internal_links": "/#products, /solutions",
       "evidence": "Product demo CTAs carry product service label; internal tests are not real leads."
     },
     {
@@ -241,7 +208,7 @@
       "intent": "Information navigation",
       "market": "English",
       "ownership_gap": "Guide library; distribute contextual links to relevant commercial pages.",
-      "internal_links": "All8 guide URLs and /products",
+      "internal_links": "All8 guide URLs and /#products",
       "evidence": "8 published guides; product hub now available."
     },
     {
@@ -274,7 +241,7 @@
       "intent": "Informational / implementation planning",
       "market": "India, English",
       "ownership_gap": "Own ERP evaluation and implementation questions; product landing page owns ClassMentor360 demo intent.",
-      "internal_links": "/products/classmentor360, /contact?service=ClassMentor360",
+      "internal_links": "https://classmentor360.com/, /contact?service=ClassMentor360",
       "evidence": "Indexed and HTTPS confirmed11Dec."
     },
     {
@@ -285,7 +252,7 @@
       "intent": "Informational / workflow planning",
       "market": "India + relevant international aquaculture teams, English",
       "ownership_gap": "Own process planning, not duplicate product features or generic IoT engineering.",
-      "internal_links": "/products/fisheries360, /contact?service=Fisheries360",
+      "internal_links": "https://www.fisheries360.com/, /contact?service=Fisheries360",
       "evidence": "Indexed and HTTPS confirmed11Dec."
     },
     {
@@ -332,5 +299,6 @@
       "internal_links": "/website-solutions, /contact",
       "evidence": "Existing article; no excluded-client promotion."
     }
-  ]
+  ],
+  "updated": "2026-12-14"
 }
