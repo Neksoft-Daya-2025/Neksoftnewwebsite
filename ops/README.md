@@ -1,5 +1,17 @@
 # NekSoft backend recovery
 
+Update16December2026: the original supervisor was absent on a later visit.
+The launcher now uses `/usr/bin/setsid` to start a separate process session.
+Verified after SSH disconnect and two separate follow-up sessions, and after
+another worker reload. This improves detachment; long-term/host-boot recovery
+still needs hosting-panel scheduling or managed-process support. PHP exec is
+disabled and no SSH crontab executable is available.
+
+The PHP proxy now returns410/noindex for narrowly matched retired item URLs
+and the previously retired root query patterns before contacting Node. This
+keeps historical spam responses correct during backend downtime. Extra trailing
+slashes are accepted. Tested the failed GSC example during a worker restart.
+
 Production paths are fixed to the existing hosting account. Secrets remain in the
 existing private `current/.env`; this directory contains no credentials.
 

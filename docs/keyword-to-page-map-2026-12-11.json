@@ -75,7 +75,7 @@
       "secondary": "SaaS product development services; MVP planning; multi-tenant application development",
       "intent": "Commercial / MVP scope",
       "market": "Netherlands + India, English",
-      "ownership_gap": "Own product/MVP build decisions; product hub owns existing NekSoft products. Add evidence-supported discovery and release deliverables.",
+      "ownership_gap": "Own product/MVP build decisions; homepage products section owns existing NekSoft products. Add evidence-supported discovery and release deliverables.",
       "internal_links": "/custom-software, /design-solutions, /#products, /contact",
       "evidence": "Proposed cluster; no volume or current rank verified."
     },
@@ -240,7 +240,7 @@
       "secondary": "school ERP demo questions; admissions fee workflow planning",
       "intent": "Informational / implementation planning",
       "market": "India, English",
-      "ownership_gap": "Own ERP evaluation and implementation questions; product landing page owns ClassMentor360 demo intent.",
+      "ownership_gap": "Own ERP evaluation and implementation questions; official product website owns ClassMentor360 demo intent.",
       "internal_links": "https://classmentor360.com/, /contact?service=ClassMentor360",
       "evidence": "Indexed and HTTPS confirmed11Dec."
     },
@@ -298,7 +298,29 @@
       "ownership_gap": "Keep existing guide, which is not a Joy Travel case study. No Joy Travel or Lovie Mode work or links.",
       "internal_links": "/website-solutions, /contact",
       "evidence": "Existing article; no excluded-client promotion."
+    },
+    {
+      "path": "/blogs/ai-workflow-automation-project-checklist",
+      "priority": "P1",
+      "primary": "AI workflow automation project checklist",
+      "secondary": "AI pilot requirements; human review automation",
+      "intent": "Informational / pilot evaluation",
+      "market": "Netherlands + India, English",
+      "ownership_gap": "Own AI pilot planning; service page owns commissioning.",
+      "internal_links": "/ai-automation, /contact",
+      "evidence": "Published16Dec. Indexing not confirmed."
+    },
+    {
+      "path": "/blogs/swaralaya-music-school-website-project-overview",
+      "priority": "P2",
+      "primary": "Swaralaya music school website project",
+      "secondary": "NekSoft education website portfolio",
+      "intent": "Brand / project proof",
+      "market": "English",
+      "ownership_gap": "Factual portfolio scope, no measured results.",
+      "internal_links": "/projects, /website-solutions, /contact",
+      "evidence": "Published16Dec from existing portfolio entry."
     }
   ],
-  "updated": "2026-12-14"
+  "updated": "2026-12-16"
 }

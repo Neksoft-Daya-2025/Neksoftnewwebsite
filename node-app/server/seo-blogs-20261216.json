@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "ai-workflow-automation-project-checklist",
+    "path": "/blogs/ai-workflow-automation-project-checklist",
+    "title": "AI workflow automation: what to define before a pilot",
+    "seoTitle": "AI Workflow Automation Project Checklist",
+    "description": "Define a practical AI automation pilot: map the workflow, review data, agree human checks and test outcomes before connecting business systems.",
+    "category": "AI planning",
+    "image": "",
+    "imageAlt": "",
+    "sections": [
+      [
+        "Choose one workflow and its owner",
+        "An AI automation project needs a defined piece of work. Start with a recurring process such as classifying incoming requests, preparing a draft response or extracting fields for review. Write down who starts the process, which systems are involved and who owns the final decision. A pilot should test whether the workflow becomes more useful and manageable. It should not begin with a promise that every manual task can disappear."
+      ],
+      [
+        "Map the current handoffs",
+        "Follow a representative request from arrival to completion. Record the information entered, the checks performed, the systems updated and the points where someone waits for another team. Note exception paths as carefully as the usual path. For example, an incomplete request may need clarification rather than an automatic record update. This map gives the development team a concrete starting point and helps distinguish a simple rule-based integration from a task that benefits from AI."
+      ],
+      [
+        "Identify the data the pilot actually needs",
+        "List the documents and fields needed for the selected task. Agree which records may be used, who may access them and how long pilot data should be retained. Use sample or appropriately anonymised records for the initial walkthrough. Check that source documents are current and that permissions can be applied consistently. Do not send passwords or unnecessary customer information in a project enquiry. Detailed data-handling requirements should be agreed before an implementation connects production systems."
+      ],
+      [
+        "Set the boundary for human review",
+        "Separate a suggestion from an action. A generated summary can be presented for review without authorising a payment, changing a customer record or sending a message. Decide which actions require approval, who can approve them and what the interface should show before confirmation. Include the source material needed for the reviewer to check the output. If the required information is unavailable or ambiguous, define a route back to a person rather than silently guessing."
+      ],
+      [
+        "Agree a small set of acceptance examples",
+        "Build a test set covering normal requests, incomplete inputs, conflicting information and system failures. Define what a useful output looks like and which mistakes are unacceptable for this workflow. If you measure time saved, compare equivalent tasks and include review time, correction time and any additional operational work. A quick demonstration is not evidence of accuracy across all future requests. Keep acceptance criteria tied to the agreed pilot scope."
+      ],
+      [
+        "Plan integration and failure handling",
+        "Identify the APIs, system owners and access boundaries needed for the pilot. Specify how retries, duplicate requests and partial failures are handled. A draft should not be sent twice because a connection briefly failed. Keep an audit trail that helps an authorised operator understand what happened without unnecessarily copying sensitive content into logs. Agree who can pause the integration and how the team returns to the existing process when needed."
+      ],
+      [
+        "Prepare for operation after the demonstration",
+        "A working prototype still needs an owner, documentation and a support arrangement before it becomes part of daily work. Review monitoring, access changes, ongoing model or service costs and the process for updating business rules. Decide when results should be reviewed again. Scope these responsibilities explicitly instead of assuming the pilot automatically includes a permanent support service or unlimited integrations."
+      ],
+      [
+        "Bring a focused brief to the first discussion",
+        "Share the workflow goal, systems involved, representative input types and the decision that needs human oversight. Identify the people who can answer process and integration questions. NekSoft can discuss AI workflow automation alongside application and API integration requirements. The next step is a scoped conversation about your process, not an assumed technology purchase or a guaranteed business result."
+      ]
+    ]
+  },
+  {
+    "slug": "swaralaya-music-school-website-project-overview",
+    "path": "/blogs/swaralaya-music-school-website-project-overview",
+    "title": "Swaralaya School of Music: a website project overview",
+    "seoTitle": "Swaralaya School of Music Website Project Overview",
+    "description": "A factual overview of the Swaralaya School of Music entry in NekSoft’s portfolio, covering the published website scope and questions for an education website brief.",
+    "category": "Project overview",
+    "image": "",
+    "imageAlt": "",
+    "sections": [
+      [
+        "The published project",
+        "Swaralaya School of Music appears in NekSoft’s public client portfolio under music and education. The published scope describes a music-school website connecting courses, performances and student enquiries. This overview brings that existing portfolio entry into one place. It does not add an unpublished project date, technology stack, client testimonial or measured sales result."
+      ],
+      [
+        "Courses, performances and enquiries",
+        "The portfolio description connects three information needs. Prospective students need to understand the available learning options. Visitors interested in performances need the relevant information for that activity. A person considering lessons also needs a clear route to ask the school a question. These are the content areas named in the published scope. The description does not establish conversion rates, enquiry volumes or the systems used behind the website."
+      ],
+      [
+        "What this example can help a school plan",
+        "For another education organisation, this portfolio example offers a useful starting question: what information does a prospective student need before contacting the team? A project brief can separate course information, activities and enquiry requirements, then identify who maintains each area. These are planning recommendations for a future project. They are not claims about research, integrations or implementation tasks delivered for Swaralaya."
+      ],
+      [
+        "Define what a useful enquiry contains",
+        "Before commissioning an education website, decide which initial details help the team respond. A course interest and a short question may be enough for the first contact. Keep the form proportionate and explain what happens after submission. Agree who reviews enquiries and test saving separately from email notifications. A successful website enquiry is different from an enrolled student, so reporting should keep those outcomes separate."
+      ],
+      [
+        "Evidence and the next discussion",
+        "The source for the project relationship and scope is NekSoft’s existing public portfolio. The school’s official website is linked from that entry. No before-and-after traffic, admissions growth, ranking improvement or performance result is available in the published scope reviewed for this overview. To discuss a comparable website, bring your course information, update responsibilities and enquiry process. NekSoft can then discuss an appropriate website scope with your team."
+      ]
+    ]
+  }
+]

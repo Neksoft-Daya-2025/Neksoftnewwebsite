@@ -204,7 +204,7 @@ export async function createBackend(options = {}) {
         const bytes = await readFile(path.join(directory, 'uploads', path.basename(pathname))); res.setHeader('Content-Type', media.mime); res.setHeader('Cache-Control', 'public,max-age=31536000,immutable'); res.end(method === 'HEAD' ? undefined : bytes); return;
       }
       // Retired root-only URL patterns discovered in historical Search Console data.
-      if(/^\/items\/[A-Za-z]\d+\/{0,2}$/.test(pathname)){res.setHeader('X-Robots-Tag','noindex');return json(res,410,{error:'This legacy listing is no longer available.'});}
+      if(/^\/items\/[A-Za-z]\d+\/*$/.test(pathname)){res.setHeader('X-Robots-Tag','noindex');return json(res,410,{error:'This legacy listing is no longer available.'});}
       if (pathname === '/') {
         const query = new URL(req.url, origin).searchParams;
         const retiredListing = query.getAll('l').some(value => /^[a-f0-9]{8,}\/*$/i.test(value));

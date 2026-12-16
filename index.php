@@ -2,6 +2,17 @@
 // Fixed loopback upstream. Application code and credentials live outside public_html.
 $uri = $_SERVER['REQUEST_URI'];
 if (preg_match('/[\r\n]/', $uri)) { http_response_code(400); exit; }
+// Retired spam listings must stay gone even while the application is restarting.
+$path = parse_url($uri, PHP_URL_PATH);
+$retired = is_string($path) && preg_match('~^/items/[A-Za-z][0-9]+/*$~D', $path);
+if ($path === '/') {
+ foreach (explode('&', parse_url($uri, PHP_URL_QUERY) ?? '') as $part) {
+  $pair = explode('=', $part, 2);
+  $key = urldecode($pair[0]); $value = urldecode($pair[1] ?? '');
+  if (($key === 'l' && preg_match('~^[a-f0-9]{8,}/*$~iD', $value)) || ($key === 'p' && preg_match('~^[0-9]+/*$~D', $value))) $retired = true;
+ }
+}
+if ($retired) { http_response_code(410); header('X-Robots-Tag: noindex'); header('Content-Type: application/json'); echo '{"error":"This legacy listing is no longer available."}'; exit; }
 $ch = curl_init('http://localhost' . $uri);
 curl_setopt($ch, CURLOPT_UNIX_SOCKET_PATH, '/home/u968429559/neksoft-node/backend.sock');
 $headers = [];
