@@ -1,5 +1,25 @@
 # NekSoft backend recovery
 
+## Verified platform scheduling — 17 December 2026
+
+The website's Hostinger hPanel now has a Custom cron job:
+
+```cron
+* * * * * /bin/bash /home/u968429559/neksoft-node/ensure-running.sh
+```
+
+The panel confirmed both manual and scheduled execution. In a controlled test,
+only the supervisor was stopped while the healthy serving Node worker was left
+running. The scheduled job created a new supervisor within 12 seconds; the
+worker PID stayed unchanged. Homepage, blog listing and health responses were
+HTTP 200 afterward, and the retired spam example retained 410/noindex.
+
+This resolves the missing periodic trigger. Keep the singleton lock and existing
+launcher; do not add a second direct Node launch. Recovery still depends on the
+hosting account and scheduler being available. Host reboot and account suspension
+were not tested. Existing cron jobs for other applications were left unchanged.
+
+
 Update16December2026: the original supervisor was absent on a later visit.
 The launcher now uses `/usr/bin/setsid` to start a separate process session.
 Verified after SSH disconnect and two separate follow-up sessions, and after
