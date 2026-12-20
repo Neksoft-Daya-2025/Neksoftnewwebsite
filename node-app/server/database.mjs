@@ -18,6 +18,7 @@ export function openDatabase(directory) {
     CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,path TEXT NOT NULL UNIQUE,name TEXT NOT NULL,mime TEXT NOT NULL,size INTEGER NOT NULL,width INTEGER,height INTEGER,user_id TEXT REFERENCES users(id),created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id),action TEXT NOT NULL,entity TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS enquiry_submissions(lead_id TEXT PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,request_id TEXT NOT NULL,endpoint TEXT NOT NULL,page TEXT NOT NULL DEFAULT '',origin TEXT NOT NULL DEFAULT '',user_agent TEXT NOT NULL DEFAULT '',review_flags TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL);
     PRAGMA user_version=1;`);
   return db;
 }

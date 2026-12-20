@@ -1,4 +1,5 @@
 import {pageStructuredData} from './seo.mjs';
+import {enquiryReviewFlags,enquirySource,normalizedEnquiryMessage,enquiryClientIP} from './enquiry-protection.mjs';
 import {createBlogService} from './blog-service.mjs';
 import {editorialRoutes,renderEditorial} from './editorial.mjs';
 import {lighthouseService} from './lighthouse-service.mjs';
@@ -6,7 +7,6 @@ import {emailService,notifyEnquiry} from './email-service.mjs';
 import {healthService} from './website-health.mjs';
 import {seoAssistant} from './seo-assistant.mjs';
 import { createServer } from 'node:http';
-import {isIP} from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -60,8 +60,8 @@ export async function createBackend(options = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');res.setHeader('Content-Security-Policy',"base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
     res.setHeader('X-Request-Id', requestId); res.setHeader('Cache-Control', 'no-store');
     const pathname = new URL(req.url, origin).pathname, method = req.method || 'GET';
-    const directIP=req.socket.remoteAddress||'unknown',forwarded=String(req.headers['x-forwarded-for']||'').split(',')[0].trim();
-    const ip=process.env.TRUST_PROXY==='1'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(directIP)&&isIP(forwarded)?forwarded:directIP;
+    const directIP=req.socket.remoteAddress||'unknown';
+    const ip=enquiryClientIP(req,{trustProxy:process.env.TRUST_PROXY==='1',unixSocket:Boolean(process.env.API_SOCKET)});
     try {
       if (pathname.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(method)) checkOrigin(req);
@@ -103,11 +103,21 @@ export async function createBackend(options = {}) {
           rateLimit(db, `contact:${ip}`, 6, 10 * 60000);
           const body = await jsonBody(req); if (body.website) throw new HttpError(400, 'This submission could not be accepted.');
           if (text(body.message, 'project description', 12000, true).length < 10) throw new HttpError(400, 'Please describe your project in at least 10 characters.');
-          const accountEmail = email(body.email), dedupKey = hash(accountEmail + '\n' + body.message);
-          const existing = db.prepare('SELECT id FROM leads WHERE dedup_key=? AND created_at>?').get(dedupKey, new Date(Date.now() - 300000).toISOString());
+          const accountEmail = email(body.email), dedupKey = hash(accountEmail + '\n' + normalizedEnquiryMessage(body.message));
+          const existing = db.prepare('SELECT id FROM leads WHERE dedup_key IN (?,?) AND created_at>?').get(dedupKey,hash(accountEmail+'\n'+body.message), new Date(Date.now() - 86400000).toISOString());
           if (existing) return json(res, 200, { id: existing.id, message: 'Your enquiry is already saved. Our team will review it.' });
+          rateLimit(db, `contact-email:${accountEmail}`, 12, 3600000);
           const settings = JSON.parse(getContent().published).settings;
-          const lead = addLead({ name: body.name, email: accountEmail, company: body.company || '', message: body.message, service: body.service || '', currency: settings.currency }, 'website',null,dedupKey);
+          const attribution=enquirySource(req,origin),flags=enquiryReviewFlags(body);
+          let lead;
+          db.exec('BEGIN IMMEDIATE');
+          try {
+            lead = addLead({ name: body.name, email: accountEmail, company: body.company || '', message: body.message, service: body.service || '', currency: settings.currency }, 'website',null,dedupKey);
+            db.prepare('INSERT INTO enquiry_submissions VALUES(?,?,?,?,?,?,?,?)').run(lead.id,requestId,attribution.endpoint,attribution.page,attribution.origin,attribution.userAgent,JSON.stringify(flags),now());
+            const detail=`Submission endpoint: ${attribution.endpoint}. Page (browser-declared, unverified): ${attribution.page||'not supplied'}. Request: ${requestId}.${flags.length?' REVIEW: '+flags.join('; ')+'. Enquiry retained for manual review.':''}`;
+            db.prepare('INSERT INTO notes VALUES(?,?,?,?,?,?)').run(randomUUID(),lead.id,null,detail,'note',now());
+            db.exec('COMMIT');
+          } catch(error) {db.exec('ROLLBACK');throw error;}
           void notifyEnquiry({db,directory,lead}).catch(()=>{});
           return json(res, 201, { id: lead.id, message: 'Your enquiry has been received. Our team will review your project.' });
         }
