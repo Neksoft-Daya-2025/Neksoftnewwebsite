@@ -4,7 +4,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createBackend} from '../app.mjs';
-import {enquiryReviewFlags,enquirySource,enquiryClientIP} from '../enquiry-protection.mjs';
+import {enquiryReviewFlags,enquiryAnalyticsStatus,enquirySource,enquiryClientIP} from '../enquiry-protection.mjs';
 
 test('proxy IP isolates visitors over trusted Unix socket and ignores untrusted forwarding',()=>{
  const req=(direct,forwarded)=>({socket:{remoteAddress:direct},headers:{'x-forwarded-for':forwarded}});
@@ -29,12 +29,12 @@ test('public enquiries: genuine accepted, suspicious retained, source recorded, 
  const body={name:'Genuine buyer',email:'buyer@gmail.com',company:'',message:'हमें स्कूल के लिए software चाहिए। Please discuss an MVP.',website:''};
  const call=(b,origin='http://127.0.0.1')=>fetch(base+'/api/contact',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Referer:'http://127.0.0.1/contact?service=Software','User-Agent':'Local integration test'},body:JSON.stringify(b)});
  try {
-  let r=await call(body);assert.equal(r.status,201);const first=await r.json();
+  let r=await call(body);assert.equal(r.status,201);const first=await r.json();assert.equal(first.analytics_status,'unverified');
   let meta=backend.db.prepare('SELECT * FROM enquiry_submissions WHERE lead_id=?').get(first.id);
   assert.equal(meta.endpoint,'/api/contact');assert.equal(meta.page,'/contact');assert.equal(meta.review_flags,'[]');
   assert.equal(backend.db.prepare('SELECT count(*) n FROM notes WHERE lead_id=?').get(first.id).n,1);
   r=await call({...body,message:'  '+body.message.replaceAll(' ','  ')+'  '});assert.equal(r.status,200);assert.equal((await r.json()).id,first.id);
-  r=await call({...body,email:'unverified@cocopat.us'});assert.equal(r.status,201);const suspicious=await r.json();
+  r=await call({...body,email:'unverified@cocopat.us'});assert.equal(r.status,201);const suspicious=await r.json();assert.equal(suspicious.analytics_status,'review_required');
   assert.equal(backend.db.prepare('SELECT archived FROM leads WHERE id=?').get(suspicious.id).archived,0);
   assert.ok(JSON.parse(backend.db.prepare('SELECT review_flags FROM enquiry_submissions WHERE lead_id=?').get(suspicious.id).review_flags).length);
   r=await call({...body,website:'bot.example'});assert.equal(r.status,400);
@@ -47,4 +47,10 @@ test('public enquiries: genuine accepted, suspicious retained, source recorded, 
   assert.equal(backend.db.prepare('SELECT count(*) n FROM leads').get().n,4);
   assert.equal(backend.db.prepare('SELECT count(*) n FROM email_events').get().n,0);
  } finally {await backend.close();await rm(directory,{recursive:true,force:true});}
+});
+
+test('explicit QA excluded without rejecting ordinary customer testing language',()=>{
+ assert.equal(enquiryAnalyticsStatus({name:'SEO verification test',message:'INTERNAL SEO TEST 27 Nov 2026. Not a customer.'}),'test');
+ assert.equal(enquiryAnalyticsStatus({name:'Buyer',message:'Need testing and verification of an MVP.'}),'unverified');
+ assert.equal(enquiryAnalyticsStatus({name:'Buyer',message:'Need software.'},['Review identity']),'review_required');
 });

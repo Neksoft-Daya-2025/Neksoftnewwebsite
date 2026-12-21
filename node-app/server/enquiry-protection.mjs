@@ -27,3 +27,12 @@ export function enquirySource(req,origin) {
 }
 
 export const normalizedEnquiryMessage = value => String(value).normalize('NFKC').trim().replace(/\s+/gu,' ');
+
+// Explicit QA labels only: ordinary customer language such as "testing an MVP"
+// must not classify a buyer as a test. Flags remain advisory, never a rejection.
+export function enquiryAnalyticsStatus(body,flags=[]) {
+  const message=String(body.message||'').trim();
+  const name=String(body.name||'').trim();
+  if(/^(?:INTERNAL SEO TEST\b|TEST ONLY:)/i.test(message)&&/^(?:SEO verification test|NekSoft SEO Test|NekSoft Conversion QA)$/i.test(name))return 'test';
+  return flags.length?'review_required':'unverified';
+}

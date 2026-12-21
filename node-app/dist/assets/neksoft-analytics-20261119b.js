@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const ID='G-4X8SMFJH89', KEY='neksoft_analytics_consent';
-  let consent=false, loaded=false, lastPath='', panel;
+  let consent=false, loaded=false, lastPath='', panel, consentChoice='unset';
   const seen=new Set();
   window.dataLayer=window.dataLayer||[];
   window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
@@ -25,7 +25,7 @@
       document.head.appendChild(script);
     }else pageview();
   }
-  function choose(granted){try{localStorage.setItem(KEY,granted?'granted':'denied');}catch{} panel.hidden=true;
+  function choose(granted){consentChoice=granted?'granted':'denied';try{localStorage.setItem(KEY,granted?'granted':'denied');}catch{} panel.hidden=true;
     if(granted)allow();else{
       consent=false;lastPath='';window['ga-disable-'+ID]=true;
       gtag('consent','update',{analytics_storage:'denied'});
@@ -38,10 +38,37 @@
   for(const [label,value] of [['Allow analytics',true],['Reject analytics',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>choose(value);panel.appendChild(b);}
   document.body.appendChild(panel);
   const preferences=document.createElement('button');preferences.id='neksoft-privacy';preferences.type='button';preferences.textContent='Analytics preferences';preferences.onclick=()=>{panel.hidden=false;panel.querySelector('button').focus();};document.body.appendChild(preferences);
-  let saved;try{saved=localStorage.getItem(KEY);}catch{} panel.hidden=!!saved;if(saved==='granted')allow();
+  let saved;try{saved=localStorage.getItem(KEY);}catch{} consentChoice=saved==='granted'?'granted':saved==='denied'?'denied':'unset';panel.hidden=!!saved;if(saved==='granted')allow();
   for(const method of ['pushState','replaceState']){const original=history[method];history[method]=function(...args){const result=original.apply(this,args);setTimeout(pageview,0);return result;};}window.addEventListener('popstate',()=>setTimeout(pageview,0));
   document.addEventListener('click',e=>{const link=e.target.closest?.('a[href]');if(!link)return;const href=link.getAttribute('href');const method=/^mailto:/i.test(href)?'email':/^tel:/i.test(href)?'phone':/^https:\/\/(wa.me|api.whatsapp.com)\//i.test(href)?'whatsapp':null;if(method)event('contact_click',{contact_method:method});});
   const originalFetch=window.fetch;
-  window.fetch=async function(...args){const response=await originalFetch.apply(this,args);const url=new URL(typeof args[0]==='string'?args[0]:args[0].url,location.href);
-    if(consent&&url.origin===location.origin&&url.pathname==='/api/contact'&&response.status===201){response.clone().json().then(data=>{if(data.id&&!seen.has(data.id)){seen.add(data.id);event('generate_lead',{lead_source:'website'});}}).catch(()=>{});}return response;};
+  window.fetch=async function(...args){
+    let contact=false, submittedPage=locationValue(), consentAtSubmit=consent;
+    // Analytics must never turn a successful enquiry into a form error.
+    try {
+      const input=args[0];
+      const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,location.href);
+      const method=String(args[1]?.method||input?.method||'GET').toUpperCase();
+      contact=url.origin===location.origin&&url.pathname==='/api/contact'&&method==='POST';
+      if(contact){
+        const headers=new Headers(args[1]?.headers||(typeof Request!=='undefined'&&input instanceof Request?input.headers:undefined));
+        headers.set('X-Neksoft-Analytics-Consent',consentChoice);
+        headers.set('X-Neksoft-Analytics-Version','20261221');
+        args[1]={...args[1],headers};
+      }
+    } catch {contact=false;}
+    const response=await originalFetch.apply(this,args);
+    if(contact&&consentAtSubmit&&consent&&response.status===201){
+      try {response.clone().json().then(data=>{
+        if(!consent||!data.id||seen.has(data.id))return;
+        seen.add(data.id);
+        const status=['test','review_required','unverified'].includes(data.analytics_status)?data.analytics_status:'unverified';
+        event(status==='test'?'test_enquiry':'generate_lead',{
+          lead_source:'website',form_name:'contact',enquiry_id:data.id,
+          lead_status:status,page_location:submittedPage
+        });
+      }).catch(()=>{});}catch{}
+    }
+    return response;
+  };
 })();

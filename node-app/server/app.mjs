@@ -1,5 +1,5 @@
 import {pageStructuredData} from './seo.mjs';
-import {enquiryReviewFlags,enquirySource,normalizedEnquiryMessage,enquiryClientIP} from './enquiry-protection.mjs';
+import {enquiryReviewFlags, enquiryAnalyticsStatus,enquirySource,normalizedEnquiryMessage,enquiryClientIP} from './enquiry-protection.mjs';
 import {createBlogService} from './blog-service.mjs';
 import {editorialRoutes,renderEditorial} from './editorial.mjs';
 import {lighthouseService} from './lighthouse-service.mjs';
@@ -114,12 +114,12 @@ export async function createBackend(options = {}) {
           try {
             lead = addLead({ name: body.name, email: accountEmail, company: body.company || '', message: body.message, service: body.service || '', currency: settings.currency }, 'website',null,dedupKey);
             db.prepare('INSERT INTO enquiry_submissions VALUES(?,?,?,?,?,?,?,?)').run(lead.id,requestId,attribution.endpoint,attribution.page,attribution.origin,attribution.userAgent,JSON.stringify(flags),now());
-            const detail=`Submission endpoint: ${attribution.endpoint}. Page (browser-declared, unverified): ${attribution.page||'not supplied'}. Request: ${requestId}.${flags.length?' REVIEW: '+flags.join('; ')+'. Enquiry retained for manual review.':''}`;
+            const detail=`Submission endpoint: ${attribution.endpoint}. Page (browser-declared, unverified): ${attribution.page||'not supplied'}. Request: ${requestId}.${flags.length?' REVIEW: '+flags.join('; ')+'. Enquiry retained for manual review.':''} Analytics consent (browser-declared): ${['granted','denied','unset'].includes(req.headers['x-neksoft-analytics-consent'])?req.headers['x-neksoft-analytics-consent']:'not supplied'}. Tracking version: ${req.headers['x-neksoft-analytics-version']==='20261221'?'20261221':'not supplied'}.`;
             db.prepare('INSERT INTO notes VALUES(?,?,?,?,?,?)').run(randomUUID(),lead.id,null,detail,'note',now());
             db.exec('COMMIT');
           } catch(error) {db.exec('ROLLBACK');throw error;}
           void notifyEnquiry({db,directory,lead}).catch(()=>{});
-          return json(res, 201, { id: lead.id, message: 'Your enquiry has been received. Our team will review your project.' });
+          return json(res, 201, { id: lead.id, analytics_status: enquiryAnalyticsStatus(body,flags), message: 'Your enquiry has been received. Our team will review your project.' });
         }
         if(pathname==='/api/admin/blogs'||pathname.startsWith('/api/admin/blogs/'))return await blogs.handle({req,res,user,requireRole,json,pathname,method});
         if (pathname === '/api/admin/dashboard' && method === 'GET') {
@@ -275,7 +275,7 @@ export async function createBackend(options = {}) {
         const content = JSON.parse(getContent().published);
         editorial = renderEditorial(pathname, origin, { header: renderer.renderHeader(pathname, content), content, articles:blogs.published() });
       }
-      if(editorial){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(method==='HEAD'?undefined:editorial);return;}
+      if(editorial){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(method==='HEAD'?undefined:editorial.replaceAll('/assets/neksoft-analytics-20261119b.js','/assets/neksoft-analytics-20261119b.js?v=20261221'));return;}
       const dist = path.join(root, 'dist'), requested = path.resolve(dist, '.' + decodeURIComponent(pathname));
       if (requested !== dist && !requested.startsWith(dist + path.sep)) throw new HttpError(404, 'Not found.');
       if (path.extname(pathname)) { const info = await stat(requested).catch(() => null); if (!info?.isFile()) throw new HttpError(404, 'File not found.'); res.setHeader('Content-Type', mimeTypes[path.extname(requested)] || 'application/octet-stream'); if (pathname.startsWith('/assets/')) res.setHeader('Cache-Control', 'public,max-age=31536000,immutable'); res.end(method === 'HEAD' ? undefined : await readFile(requested)); return; }
@@ -301,7 +301,7 @@ export async function createBackend(options = {}) {
         html = html.replace('<div id="root"></div>', `<div id="root">${markup}</div><script type="application/json" id="neksoft-content">${scriptJson(content)}</script>`);
         if (page) html = html.replace(/<title>.*?<\/title>/, `<title>${escape(page.title)} | NEKSOFT</title>`).replace(/<meta name="description"[^>]*\/>/, `<meta name="description" content="${escape(page.description)}"/>`).replace('</head>', `<link rel="canonical" href="${escape(origin + route)}"/><meta property="og:type" content="website"/><meta property="og:title" content="${escape(page.title)} | NEKSOFT"/><meta property="og:description" content="${escape(page.description)}"/><meta property="og:url" content="${escape(origin + route)}"/><meta property="og:image" content="${escape(origin+'/social.png')}"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">${scriptJson(pageStructuredData(route,page,content,origin))}</script>${preview ? '<meta name="robots" content="noindex,nofollow"/>' : ''}</head>`);
       }
-      res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); res.end(method === 'HEAD' ? undefined : html);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); res.end(method === 'HEAD' ? undefined : html.replaceAll('/assets/neksoft-analytics-20261119b.js','/assets/neksoft-analytics-20261119b.js?v=20261221'));
     } catch (error) {
       if (res.headersSent) { res.end(); return; }
       const status = error instanceof HttpError ? error.status : 500;
